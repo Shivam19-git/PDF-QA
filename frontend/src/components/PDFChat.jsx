@@ -1,4 +1,7 @@
-import React, { useState } from "react";
+
+import React, { useState, useRef, useEffect } from "react";
+import ReactMarkdown from "react-markdown";
+import "../../src/App.css"
 
 export default function PDFChat() {
   const [pdfFile, setPdfFile] = useState(null);
@@ -6,12 +9,14 @@ export default function PDFChat() {
   const [answer, setAnswer] = useState("");
   const [loading, setLoading] = useState(false);
 
+  const textareaRef = useRef(null);
+
   const handlePdfChange = (e) => {
     setPdfFile(e.target.files[0]);
   };
 
   const handleSubmit = async () => {
-    if (!pdfFile || !question) return alert("Upload PDF and enter question");
+    if (!pdfFile || !question) return alert("Please upload a PDF and enter your question.");
 
     setLoading(true);
     const formData = new FormData();
@@ -28,40 +33,63 @@ export default function PDFChat() {
       setAnswer(data.answer);
     } catch (err) {
       console.error(err);
-      setAnswer("Error processing request");
+      setAnswer("Error processing your request.");
     }
 
     setLoading(false);
   };
 
-  return (
-    <div className="max-w-xl mx-auto p-4">
-      <h2 className="text-xl font-bold mb-4">PDF Q&A</h2>
+  const clearChat = () => {
+    setPdfFile(null);
+    setQuestion("");
+    setAnswer("");
+  };
 
-      <input
-        type="file"
-        accept="application/pdf"
-        onChange={handlePdfChange}
-        className="mb-2"
-      />
-      <input
-        type="text"
-        placeholder="Ask a question"
-        value={question}
-        onChange={(e) => setQuestion(e.target.value)}
-        className="border p-2 w-full mb-2"
-      />
-      <button
-        onClick={handleSubmit}
-        className="bg-blue-500 text-white px-4 py-2 mb-4"
-      >
-        {loading ? "Processing..." : "Submit"}
-      </button>
+  // Auto-grow textarea
+  useEffect(() => {
+    if (textareaRef.current) {
+      textareaRef.current.style.height = "0px";
+      textareaRef.current.style.height = textareaRef.current.scrollHeight + "px";
+    }
+  }, [question]);
+
+  return (
+    <div className="pdf-chat-container">
+      <h2 className="title">PDF Q&A Assistant</h2>
+
+      <div className="input-section">
+        <label>Upload PDF</label>
+        <input type="file" accept="application/pdf" onChange={handlePdfChange} />
+      </div>
+
+      <div className="input-section">
+        <label>Your Question</label>
+        <textarea
+          ref={textareaRef}
+          className="dynamic-textarea"
+          placeholder="Type your question..."
+          value={question}
+          onChange={(e) => setQuestion(e.target.value)}
+          rows="1"
+        />
+      </div>
+
+      <div className="button-row">
+        <button className="btn-primary" onClick={handleSubmit} disabled={loading}>
+          {loading ? "Processing..." : "Get Answer"}
+        </button>
+
+        <button className="btn-clear" onClick={clearChat}>
+          Clear Chat
+        </button>
+      </div>
 
       {answer && (
-        <div className="border p-4 bg-gray-100 rounded">
-          <strong>Answer:</strong>
-          <p>{answer}</p>
+        <div className="answer-box">
+          <h3>Answer:</h3>
+          <div className="markdown-body">
+            <ReactMarkdown>{answer}</ReactMarkdown>
+          </div>
         </div>
       )}
     </div>

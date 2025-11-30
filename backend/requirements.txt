@@ -6,3 +6,10 @@ faiss-cpu
 python-dotenv
 pypdf
 langchain-ollama
+fastapi
+uvicorn
+python-multipart
+
+langchain-groq      
+langchain-huggingface  
+sentence-transformers

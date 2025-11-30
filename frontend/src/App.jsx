@@ -1,5 +1,6 @@
 import React from "react";
-import PDFChat from "./components/PDFChat";
+import PDFChat from "./components/PDFChat"
+import "./App.css" 
 
 function App() {
   return (
